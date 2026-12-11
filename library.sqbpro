@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="library.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="2704"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="Authors" custom_title="0" dock_id="5" table="4,7:mainAuthors"/><dock_state state="000000ff00000000fd00000001000000020000043c000002b6fc0100000003fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500340100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f007700730065003501000000000000043c0000011800ffffff0000043c0000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="Authors" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="62"/><column index="2" value="101"/><column index="3" value="132"/><column index="4" value="68"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="SQL 1*">
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS Students (
+    student_id INTEGER PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    phone VARCHAR(20),
+    major VARCHAR(100) NOT NULL,
+    registration_date DATE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Authors (
+    author_id INTEGER PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    nationality VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS Books (
+    book_id INTEGER PRIMARY KEY,
+    author_id INTEGER NOT NULL,
+    isbn VARCHAR(20) NOT NULL UNIQUE,
+    title VARCHAR(200) NOT NULL,
+    category VARCHAR(100) NOT NULL,
+    publisher VARCHAR(150) NOT NULL,
+    publication_year INTEGER NOT NULL,
+    total_copies INTEGER NOT NULL DEFAULT 1,
+    shelf_location VARCHAR(30) NOT NULL,
+    CHECK (total_copies &gt;= 0),
+    FOREIGN KEY (author_id) REFERENCES Authors(author_id)
+);
+
+CREATE TABLE IF NOT EXISTS Loans (
+    loan_id INTEGER PRIMARY KEY,
+    student_id INTEGER NOT NULL,
+    book_id INTEGER NOT NULL,
+    borrow_date DATE NOT NULL,
+    due_date DATE NOT NULL,
+    return_date DATE,
+    CHECK (due_date &gt;= borrow_date),
+    CHECK (return_date IS NULL OR return_date &gt;= borrow_date),
+    FOREIGN KEY (student_id) REFERENCES Students(student_id),
+    FOREIGN KEY (book_id) REFERENCES Books(book_id)
+);
+
+CREATE TABLE IF NOT EXISTS Fines (
+    fine_id INTEGER PRIMARY KEY,
+    loan_id INTEGER NOT NULL UNIQUE,
+    fine_amount DECIMAL(8,2) NOT NULL,
+    fine_date DATE NOT NULL,
+    payment_date DATE,
+    CHECK (fine_amount &gt;= 0),
+    CHECK (payment_date IS NULL OR payment_date &gt;= fine_date),
+    FOREIGN KEY (loan_id) REFERENCES Loans(loan_id)
+);
+PRAGMA foreign_keys = ON;
+
+-- 1. STUDENTS (7 records)
+
+INSERT OR IGNORE INTO Students
+(student_id, first_name, last_name, email, phone, major, registration_date)
+VALUES
+(1001, 'James', 'Wilson', 'james@example.com', '718-555-0101', 'Cybersecurity', '2026-09-01'),
+(1002, 'Sarah', 'Miller', 'sarah@example.com', '718-555-0102', 'Computer Science', '2026-09-01'),
+(1003, 'Daniel', 'Lee', 'daniel@example.com', '718-555-0103', 'Business', '2026-09-02'),
+(1004, 'Emily', 'Brown', 'emily@example.com', '718-555-0104', 'Nursing', '2026-09-02'),
+(1005, 'David', 'Smith', 'david@example.com', '718-555-0105', 'Mathematics', '2026-09-03'),
+(1006, 'Sophia', 'Garcia', 'sophia@example.com', '718-555-0106', 'Accounting', '2026-09-03'),
+(1007, 'Michael', 'Chen', 'michael@example.com', '718-555-0107', 'Information Technology', '2026-09-04');
+
+
+INSERT OR IGNORE INTO Authors
+
+
+(author_id, first_name, last_name, nationality)
+VALUES
+(1, 'Laxmi Prasad', 'Devkota', 'Nepali'),
+(2, 'John', 'Milton', 'English'),
+(3, 'Subin', 'Bhattarai', 'Nepali'),
+(4, 'Charles', 'Dickens', 'English'),
+(5, 'Fyodor', 'Dostoevsky', 'Russian'),
+(6, 'Leo', 'Tolstoy', 'Russian'),
+(7, 'Antoine', 'de Saint-Exupéry', 'French');
+
+
+-- 3. BOOKS (7 records)
+
+INSERT  or ignore INTO Books
+(book_id, author_id, isbn, title, category,
+publisher, publication_year, total_copies, shelf_location)
+VALUES
+(101, 1, '9789937942003', 'Muna Madan',
+'Epic Poetry', 'Thuprai', 2020, 10, 'A-101'),
+
+(102, 2, '9780241240618', 'Paradise Lost',
+'Epic Poetry', 'Penguin Classics', 2016, 8, 'A-102'),
+
+(103, 3, '9789937665810', 'Summer Love',
+'Romance', 'FinePrint', 2013, 12, 'B-101'),
+
+(104, 4, '9780141439600', 'A Tale of Two Cities',
+'Historical Fiction', 'Penguin Classics', 2003, 7, 'C-101'),
+
+(105, 5, '9780140449136', 'Crime and Punishment',
+'Psychological Fiction', 'Penguin Classics', 2003, 9, 'D-101'),
+
+(106, 6, '9780140447934', 'War and Peace',
+'Historical Fiction', 'Penguin Classics', 2007, 6, 'C-102'),
+
+(107, 7, '9780156012195', 'The Little Prince',
+'Philosophical Fiction', 'Clarion Books', 2000, 15, 'E-101');
+
+
+-- 4. LOANS (7 records)
+
+INSERT or ignore  INTO Loans
+(loan_id, student_id, book_id, borrow_date, due_date, return_date)
+VALUES
+(1, 1001, 101, '2026-11-01', '2026-11-15', '2026-11-18'),
+(2, 1002, 102, '2026-11-02', '2026-11-16', '2026-11-20'),
+(3, 1003, 103, '2026-11-03', '2026-11-17', NULL),
+(4, 1004, 104, '2026-11-04', '2026-11-18', '2026-11-20'),
+(5, 1005, 105, '2026-11-05', '2026-11-19', NULL),
+(6, 1006, 106, '2026-11-06', '2026-11-20', '2026-11-25'),
+(7, 1007, 107, '2026-11-07', '2026-11-21', '2026-11-28');
+
+
+-- 5. FINES (7 records)
+
+INSERT or ignore INTO Fines
+(fine_id, loan_id, fine_amount, fine_date, payment_date)
+VALUES
+(1, 1, 1.50, '2026-11-18', NULL),
+(2, 2, 2.00, '2026-11-20', '2026-11-21'),
+(3, 3, 5.00, '2026-11-27', NULL),
+(4, 4, 1.00, '2026-11-20', '2026-11-22'),
+(5, 5, 3.00, '2026-11-25', NULL),
+(6, 6, 2.50, '2026-11-25', '2026-11-26'),
+(7, 7, 3.50, '2026-11-28', NULL);
+
+-- Query 1: Student Borrowing History
+
+SELECT
+    s.student_id,
+    s.first_name || ' ' || s.last_name AS student_name,
+    b.title AS book_title,
+    l.borrow_date,
+    l.due_date,
+    l.return_date
+FROM Students AS s
+JOIN Loans AS l
+    ON s.student_id = l.student_id
+JOIN Books AS b
+    ON l.book_id = b.book_id
+ORDER BY l.borrow_date;
+
+-- Query 2: Book Borrowing Statistics
+
+SELECT
+    b.book_id,
+    b.title,
+    a.first_name || ' ' || a.last_name AS author_name,
+    b.total_copies,
+    COUNT(l.loan_id) AS total_borrowed
+FROM Books AS b
+JOIN Authors AS a
+    ON b.author_id = a.author_id
+LEFT JOIN Loans AS l
+    ON b.book_id = l.book_id
+GROUP BY b.book_id, b.title,
+         a.first_name, a.last_name, b.total_copies
+ORDER BY total_borrowed DESC;
+
+-- Query 3: Outstanding Student Fines
+
+SELECT
+    s.student_id,
+    s.first_name || ' ' || s.last_name AS student_name,
+    COUNT(f.fine_id) AS unpaid_fines,
+    SUM(f.fine_amount) AS total_amount_due
+FROM Students AS s
+JOIN Loans AS l
+    ON s.student_id = l.student_id
+JOIN Fines AS f
+    ON l.loan_id = f.loan_id
+WHERE f.payment_date IS NULL
+GROUP BY s.student_id, s.first_name, s.last_name
+ORDER BY total_amount_due DESC;
+</sql><sql name="SQL 2*">SELECT 'Students' AS Table_Name, COUNT(*) AS Total FROM Students
+UNION ALL
+SELECT 'Authors', COUNT(*) FROM Authors
+UNION ALL
+SELECT 'Books', COUNT(*) FROM Books
+UNION ALL
+SELECT 'Loans', COUNT(*) FROM Loans
+UNION ALL
+SELECT 'Fines', COUNT(*) FROM Fines;</sql><current_tab id="0"/></tab_sql></sqlb_project>

@@ -1,0 +1,61 @@
+
+Project Library_Management_System {
+  database_type: 'SQLite'
+  Note: 'lagurdia  college Library Database Management System'
+}
+
+Table Students {
+  student_id integer [pk, increment]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  email varchar(150) [not null, unique]
+  phone varchar(20)
+  major varchar(100) [not null]
+  registration_date date [not null]
+}
+
+Table Authors {
+  author_id integer [pk, increment]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  nationality varchar(50)
+}
+
+Table Books {
+  book_id integer [pk, increment]
+  author_id integer [not null]
+  isbn varchar(20) [not null, unique]
+  title varchar(200) [not null]
+  category varchar(100) [not null]
+  publisher varchar(150) [not null]
+  publication_year integer [not null]
+  total_copies integer [not null, default: 1]
+  shelf_location varchar(30) [not null]
+}
+
+Table Loans {
+  loan_id integer [pk, increment]
+  student_id integer [not null]
+  book_id integer [not null]
+  borrow_date date [not null]
+  due_date date [not null]
+  return_date date
+}
+
+Table Fines {
+  fine_id integer [pk, increment]
+  loan_id integer [not null, unique]
+  fine_amount decimal(8,2) [not null]
+  fine_date date [not null]
+  payment_date date
+}
+
+// Relationships
+
+Ref: Books.author_id > Authors.author_id
+
+Ref: Loans.student_id > Students.student_id
+
+Ref: Loans.book_id > Books.book_id
+
+Ref: Loans.loan_id - Fines.loan_id
